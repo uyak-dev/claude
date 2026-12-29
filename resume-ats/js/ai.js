@@ -95,12 +95,9 @@ ${SHAPE}`,
   };
 
   const fail = (code, extra) => Object.assign(new Error(code), { code, ...extra });
-  const CODE_KEY = 'lamar-kode';
-  const code = { get: () => { try { return localStorage.getItem(CODE_KEY) || ''; } catch { return code.mem || ''; } }, set: v => { code.mem = v; try { localStorage.setItem(CODE_KEY, v); } catch { /* disimpan di memori saja */ } } };
-
   // Panggilan ke server sendiri: jawaban datang per baris JSON, {d} potongan teks lalu {done} atau {error}.
   async function viaServer(op, args, { signal, onText } = {}) {
-    const r = await fetch('api/ai', { method: 'POST', signal, headers: { 'content-type': 'application/json', 'x-access-code': encodeURIComponent(code.get()) }, body: JSON.stringify({ op, args }) });
+    const r = await fetch('api/ai', { method: 'POST', signal, headers: { 'content-type': 'application/json' }, body: JSON.stringify({ op, args }) });
     if (!r.ok) throw fail((await r.json().catch(() => ({}))).error || 'server');
     const rd = r.body.pipeThrough(new TextDecoderStream()).getReader();
     let buf = '', text = '', done = null;
@@ -121,6 +118,9 @@ ${SHAPE}`,
     return { text, truncated: !!done.truncated };
   }
 
+  // Keterangan akun dari server sendiri; null di claude.ai atau tanpa server.
+  const status = async () => { if (globalThis.claude) return null; try { const r = await fetch('api/status'); return r.ok ? await r.json() : null; } catch { return null; } };
+
   let ready;
   const connect = () => (ready ||= (async () => {
     try {
@@ -128,8 +128,7 @@ ${SHAPE}`,
         const s = await globalThis.claude.use('sample');
         return s && ((op, args, opts) => s(PROMPTS[op](args), { modelTier: 'default', cache: false, ...opts }));
       }
-      const r = await fetch('api/status');
-      return r.ok && (await r.json()).ai === true ? viaServer : null;
+      return (await status())?.ai === true ? viaServer : null;
     } catch { return null; }
   })().then(s => { if (!s) ready = null; return s; }));
 
@@ -141,6 +140,6 @@ ${SHAPE}`,
     try { return Core.extractJson(r.text); } catch { throw fail('bad_json'); }
   }
 
-  globalThis.AI = { PROMPTS, LANG, setCode: code.set };
+  globalThis.AI = { PROMPTS, LANG, status };
   for (const op of Object.keys(PROMPTS)) globalThis.AI[op] = (args, opts) => ask(op, args, opts);
 })();

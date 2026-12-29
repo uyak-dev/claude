@@ -24,7 +24,7 @@ Prompt melarang mengarang. Selain itu `Core.audit` membandingkan setiap angka, t
 
 ```
 npx serve resume-ats
-node --test resume-ats/tests/core.test.js
+node --test resume-ats/tests/*.test.js   # tes server perlu `npm ci` di server/
 ```
 
 Sebagai artifact di claude.ai, AI memakai akun Claude pengunjung (kapabilitas `sample` dan `downloads`), tanpa API key.
@@ -38,8 +38,19 @@ Sebagai artifact di claude.ai, AI memakai akun Claude pengunjung (kapabilitas `s
 | `REV` | SHA commit repo ini yang dipasang |
 | `APP_HOST` | Nama domain |
 | `ANTHROPIC_API_KEY` | Rahasia. Tanpa ini fitur AI mati, fitur lain tetap jalan |
-| `ACCESS_CODE` | Rahasia, minimal 8 karakter. Diminta sebelum memakai AI |
-| `OPEN_ACCESS` | `true` agar siapa pun boleh memakai AI tanpa kode |
-| `DAILY_LIMIT` | Batas permintaan AI per hari untuk seluruh situs, bawaan 100 |
+| `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | Rahasia. Klien OAuth jenis Web application |
+| `APPLE_CLIENT_ID`, `APPLE_TEAM_ID`, `APPLE_KEY_ID`, `APPLE_PRIVATE_KEY` | Rahasia. Services ID, Team ID, Key ID, isi berkas .p8 (baris baru boleh ditulis `\n`) |
+| `ADMIN_EMAILS` | Email pengelola, dipisah koma. Membuka `/admin.html` setelah masuk |
+| `CONTACT_URL` | Tautan `https://` atau `mailto:` untuk meminta naik level |
+| `MONTHLY_BUDGET_USD` | Batas perkiraan biaya Claude seluruh situs per bulan (UTC), bawaan 5 |
+| `CLAUDE_MODEL` | Bawaan `claude-opus-5-6` |
 
-Batas dihitung di memori dan mulai dari nol saat server dimulai ulang, jadi pasang juga batas belanja di Console Anthropic. Isi CV tidak disimpan atau dicatat oleh server ini. Model bawaan, Claude Opus 5.6, mensyaratkan retensi data 30 hari di Anthropic.
+Alamat callback yang didaftarkan: `https://DOMAIN/auth/google/callback` dan `https://DOMAIN/auth/apple/callback`. AI menyala hanya jika ada API key dan minimal satu cara masuk.
+
+### Level dan kredit
+
+Semua angka ada di `server/plans.json`: `costs` (kredit per tugas), `signup` (level akun baru), dan `plans`. `period` bernilai `once` (tanpa akhir), `pass` (berlaku `days` hari), atau `month` (terisi ulang tiap 30 hari). Belum ada pembayaran otomatis; pengelola memberi level dan kredit di `/admin.html`. Kredit kembali jika permintaan gagal.
+
+### Data
+
+Akun, sesi, saldo, dan catatan biaya disimpan di SQLite pada `DATA_DIR`. Isi CV tidak disimpan atau dicatat oleh server ini. Batas biaya memakai perkiraan, jadi pasang juga batas belanja di Console Anthropic. Model bawaan, Claude Opus 5.6, mensyaratkan retensi data 30 hari di Anthropic.

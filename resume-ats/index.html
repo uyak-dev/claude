@@ -14,6 +14,7 @@
     <h1>Lamar</h1>
     <p>Ceritakan pekerjaan Anda apa adanya. Hasilnya resume standar internasional yang terbaca ATS dan enak dibaca rekruter.</p>
   </div>
+  <div id="account" hidden></div>
   <nav role="tablist" aria-label="Langkah">
     <button role="tab" id="tab-buat" aria-controls="p-buat">Buat resume</button>
     <button role="tab" id="tab-cek" aria-controls="p-cek">Cek ATS</button>
@@ -96,12 +97,14 @@ S1 Teknik Industri Unpas 2018. Bisa Excel, SAP, bahasa Inggris."></textarea>
 </main>
 
 <footer>
-  <p><b>Data Anda.</b> Isian tersimpan di browser ini saja. Saat Anda memakai penyusun AI, teksnya dikirim ke Claude untuk diproses.</p>
+  <p><b>Data Anda.</b> Isian tersimpan di browser ini saja. Saat Anda memakai penyusun AI, teksnya dikirim ke Claude untuk diproses. <a href="privasi.html" id="privacy" hidden>Kebijakan privasi</a></p>
   <button id="wipe">Hapus semua data</button>
 </footer>
+<dialog id="acc" aria-labelledby="acc-title"></dialog>
 <script src="js/core.js"></script>
 <script src="js/ai.js"></script>
 <script src="js/files.js"></script>
+<script src="js/account.js"></script>
 <script src="js/app.js"></script>
 </body>
 </html>

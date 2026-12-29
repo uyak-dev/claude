@@ -12,9 +12,18 @@ services:
     environment:
       - REV=${REV}
       - ANTHROPIC_API_KEY=${ANTHROPIC_API_KEY:-}
-      - ACCESS_CODE=${ACCESS_CODE:-}
-      - OPEN_ACCESS=${OPEN_ACCESS:-false}
-      - DAILY_LIMIT=${DAILY_LIMIT:-100}
+      - PUBLIC_URL=https://${APP_HOST}
+      - DATA_DIR=/home/node/data
+      - GOOGLE_CLIENT_ID=${GOOGLE_CLIENT_ID:-}
+      - GOOGLE_CLIENT_SECRET=${GOOGLE_CLIENT_SECRET:-}
+      - APPLE_CLIENT_ID=${APPLE_CLIENT_ID:-}
+      - APPLE_TEAM_ID=${APPLE_TEAM_ID:-}
+      - APPLE_KEY_ID=${APPLE_KEY_ID:-}
+      - APPLE_PRIVATE_KEY=${APPLE_PRIVATE_KEY:-}
+      - ADMIN_EMAILS=${ADMIN_EMAILS:-}
+      - CONTACT_URL=${CONTACT_URL:-}
+      - MONTHLY_BUDGET_USD=${MONTHLY_BUDGET_USD:-5}
+      - CLAUDE_MODEL=${CLAUDE_MODEL:-claude-opus-5-6}
     volumes:
       - home:/home/node
     command:
@@ -29,7 +38,7 @@ services:
           (cd "$$REV/resume-ats/server" && npm ci --omit=dev --ignore-scripts --no-audit --no-fund)
           touch "$$REV/ok"
         fi
-        exec node "$$REV/resume-ats/server/server.js"
+        exec node --no-warnings "$$REV/resume-ats/server/server.js"
     labels:
       - traefik.enable=true
       - traefik.http.routers.lamar.rule=Host(`${APP_HOST}`)

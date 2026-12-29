@@ -61,37 +61,21 @@ Bahasa
   addEventListener('pagehide', () => { if (timer) flush(); });
   const remember = () => { history.push(JSON.stringify([S.resume, S.facts, S.editing, S.warn])); if (history.length > 30) history.shift(); };
 
+  const Account = globalThis.LamarAccount(h);
+
   // ---- Status ----
   function say(msg, err, ...extra) { $('status').className = err ? 'err' : ''; $('status').replaceChildren(...(msg ? [h('span', {}, msg)] : []), ...extra); }
   const explain = e => ({
     unavailable: 'Penyusun AI tidak tersedia di tampilan ini.', not_granted: 'Izin memakai Claude belum diberikan.',
     rate_limited: 'Batas pemakaian Claude Anda sedang tercapai. Coba lagi nanti.', truncated: 'Teksnya terlalu panjang untuk sekali proses. Ringkas dulu, lalu coba lagi.',
-    code_required: 'Masukkan kode akses untuk memakai penyusun AI.', code_wrong: 'Kode akses salah.', too_many: 'Terlalu banyak percobaan. Coba lagi satu jam lagi.',
-    daily_limit: 'Jatah penyusun AI di situs ini sudah habis untuk hari ini. Coba lagi besok.', too_long: 'Teksnya terlalu panjang. Ringkas dulu, lalu coba lagi.',
+    login_required: 'Masuk dulu untuk memakai penyusun AI. Tulisan Anda tetap tersimpan di browser ini.',
+    no_credit: 'Kredit Anda tidak cukup untuk langkah ini.', plan_op: 'Fitur ini belum termasuk di level keanggotaan Anda.',
+    site_limit: 'Kuota AI situs ini untuk bulan ini sudah habis. Fitur tanpa AI tetap bisa dipakai.', busy: 'Permintaan Anda sebelumnya masih berjalan. Tunggu sebentar.',
+    too_many: 'Terlalu banyak permintaan dalam satu jam. Coba lagi nanti.', upstream_busy: 'Claude sedang sibuk. Coba lagi sebentar lagi.', too_long: 'Teksnya terlalu panjang. Ringkas dulu, lalu coba lagi.',
     refused: 'Claude menolak memproses teks ini. Periksa isinya, lalu coba lagi.', setup: 'Penyusun AI di situs ini belum siap. Hubungi pengelola situs.',
     bad_json: 'Jawaban AI tidak lengkap. Coba sekali lagi.',
   }[e?.code] || 'Permintaan ke Claude gagal. Coba lagi sebentar lagi.');
-  // Situs dengan server sendiri bisa meminta kode akses; setelah kode diisi, permintaan yang sama diulang.
-  const askCode = wrong => new Promise(ok => {
-    const inp = h('input', { id: 'code', type: 'password', autocomplete: 'off' });
-    const send = v => { say(''); ok(v); };
-    $('status').className = wrong ? 'err' : '';
-    $('status').replaceChildren(h('label', { for: 'code' }, wrong ? 'Kode akses salah. Coba lagi.' : 'Kode akses penyusun AI'), inp,
-      h('div', { class: 'row' }, h('button', { onclick: () => send(inp.value.trim()) }, 'Lanjutkan'), h('button', { class: 'link', onclick: () => send('') }, 'Batal')));
-    inp.addEventListener('keydown', e => { if (e.key === 'Enter') send(inp.value.trim()); });
-    inp.focus();
-  });
   async function run(label, fn) {
-    for (;;) {
-      try { return await attempt(label, fn); } catch (e) {
-        if (e.code !== 'code_required' && e.code !== 'code_wrong') throw e;
-        const c = await askCode(e.code === 'code_wrong');
-        if (!c) throw Object.assign(new Error('x'), { code: 'cancel' });
-        AI.setCode(c);
-      }
-    }
-  }
-  async function attempt(label, fn) {
     if (busy) return null;
     const ac = new AbortController(); busy = ac; lock();
     const span = h('span', {}, label);
@@ -99,8 +83,13 @@ Bahasa
     const onText = ({ text }) => { const n = (text.match(/"(?:text|degree|group)"\s*:/g) || []).length; if (n) span.textContent = `${label} ${n} bagian selesai.`; };
     const stop = new Promise((_, no) => ac.signal.addEventListener('abort', () => no(Object.assign(new Error('x'), { code: 'cancel' }))));
     try { const r = await Promise.race([fn({ signal: ac.signal, onText }), stop]); say(''); return r; }
-    catch (e) { if (ac.signal.aborted) { say('Dibatalkan.'); throw Object.assign(new Error('x'), { code: 'cancel' }); } say(explain(e), true); throw e; }
-    finally { busy = null; lock(); }
+    catch (e) {
+      if (ac.signal.aborted) say('Dibatalkan.');
+      else if (e.code === 'login_required') { flush(); say(explain(e), false, Account.buttons()); }
+      else if (e.code === 'no_credit' || e.code === 'plan_op') say(explain(e), true, h('button', { onclick: Account.open }, 'Lihat akun dan level'));
+      else { say(explain(e), true); throw e; }
+      throw Object.assign(new Error('x'), { code: 'cancel' });
+    } finally { busy = null; lock(); Account.refresh(); }
   }
   const lock = () => { for (const b of document.querySelectorAll('.go,.ai')) b.disabled = !!busy; };
 
@@ -374,6 +363,9 @@ Bahasa
     if (!sure) { $('wipe').textContent = 'Klik lagi untuk menghapus'; sure = setTimeout(() => { sure = 0; $('wipe').textContent = 'Hapus semua data'; }, 4000); return; }
     clearTimeout(sure); sure = 0; clearTimeout(timer); timer = 0; $('wipe').textContent = 'Hapus semua data'; S = fresh(); history = []; checked = false; try { localStorage.removeItem(KEY); } catch { /* tidak ada yang tersimpan */ } fill(); go('buat');
   });
+
+  Account.refresh();
+  if (location.hash === '#gagal-masuk') { location.hash = 'buat'; setTimeout(() => say('Belum berhasil masuk. Coba sekali lagi.', true)); }
 
   function start(d) {
     try { load(d?.raw !== undefined ? d : JSON.parse(localStorage.getItem(KEY) || '{}')); } catch { load({}); }
