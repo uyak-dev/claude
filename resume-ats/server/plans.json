@@ -1,0 +1,7 @@
+{
+  "costs": { "write": 5, "tailor": 5, "terms": 1, "bullet": 1 },
+  "signup": "coba",
+  "plans": {
+    "coba": { "name": "Uji coba", "price": 0, "credits": 15, "period": "once", "ops": ["write", "tailor", "terms", "bullet"], "features": ["15 kredit sekali saat mendaftar"], "public": true }
+  }
+}

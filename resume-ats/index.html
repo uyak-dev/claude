@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Lamar resume ATS</title>
+<meta name="claude:search" content="Pembuat resume ramah ATS berbahasa Indonesia. Tulis riwayat kerja apa adanya, lalu halaman ini menyusunnya menjadi resume satu kolom berbahasa Inggris atau Indonesia yang bisa diedit langsung, diperiksa formatnya, dicocokkan dengan lowongan, dan diunduh sebagai PDF atau Word. CV builder, resume checker, job match.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700;800&display=swap">
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+<header>
+  <div>
+    <h1>Lamar</h1>
+    <p>Ceritakan pekerjaan Anda apa adanya. Hasilnya resume standar internasional yang terbaca ATS dan enak dibaca rekruter.</p>
+  </div>
+  <div id="account" hidden></div>
+  <nav role="tablist" aria-label="Langkah">
+    <button role="tab" id="tab-buat" aria-controls="p-buat">Buat resume</button>
+    <button role="tab" id="tab-cek" aria-controls="p-cek">Cek ATS</button>
+    <button role="tab" id="tab-lowongan" aria-controls="p-lowongan">Cocokkan lowongan</button>
+  </nav>
+</header>
+
+<main>
+  <div id="work">
+    <section id="src" hidden>
+      <h2>CV yang dipakai</h2>
+      <div class="seg" id="srcpick" role="radiogroup" aria-label="Sumber CV">
+        <label><input type="radio" name="src" id="src-mine" value="mine"><span>Resume dari Lamar</span></label>
+        <label><input type="radio" name="src" id="src-file" value="file"><span>CV lain</span></label>
+      </div>
+      <div id="srcfile">
+        <label class="drop" id="drop"><input type="file" id="file" accept=".pdf,.docx,.txt"><b>Pilih atau seret CV ke sini</b><span id="fname">PDF, DOCX, atau TXT</span></label>
+        <label for="cvtext">Atau tempel teksnya</label>
+        <textarea id="cvtext" rows="7" placeholder="Tempel isi CV Anda"></textarea>
+      </div>
+    </section>
+
+    <section id="p-buat" role="tabpanel" aria-labelledby="tab-buat">
+      <div id="writer">
+        <label for="raw">Riwayat karier Anda</label>
+        <p class="hint">Bahasa santai tidak masalah. Sebutkan tempat kerja, tahun, yang Anda kerjakan, dan hasilnya jika ingat angkanya.</p>
+        <textarea id="raw" rows="13" placeholder="Nama saya Rani Wulandari, tinggal di Bandung, rani@email.com, 0812 5550 1234.
+Sejak Maret 2021 jadi supervisor gudang di PT Sinar Logistik, pegang 14 orang. Saya ubah tata letak rak, jadi waktu ambil barang turun dari 9 menit ke 5 menit.
+Sebelumnya admin gudang di CV Maju Bersama, 2018 sampai awal 2021.
+S1 Teknik Industri Unpas 2018. Bisa Excel, SAP, bahasa Inggris."></textarea>
+        <div class="row"><button class="link" id="sample">Isi dengan contoh</button><button class="link" id="template">Pakai kerangka isian</button><button class="link" id="import">Ambil dari CV lama</button></div>
+        <label for="target">Posisi yang dituju <small>(boleh kosong)</small></label>
+        <input id="target" placeholder="Warehouse Operations Manager">
+        <fieldset class="seg"><legend>Bahasa resume</legend>
+          <label><input type="radio" name="lang" id="lang-en" value="en"><span>Inggris</span></label>
+          <label><input type="radio" name="lang" id="lang-id" value="id"><span>Indonesia</span></label>
+          <label><input type="radio" name="lang" id="lang-auto" value="auto"><span>Ikuti teks</span></label>
+        </fieldset>
+        <button class="go" id="make">Susun resume</button>
+      </div>
+      <div id="review" hidden></div>
+    </section>
+
+    <section id="p-cek" role="tabpanel" aria-labelledby="tab-cek" hidden>
+      <button class="go" id="runcheck">Periksa CV</button>
+      <p class="hint">Pemeriksaan berjalan di browser Anda. Tidak ada yang dikirim ke mana pun.</p>
+    </section>
+
+    <section id="p-lowongan" role="tabpanel" aria-labelledby="tab-lowongan" hidden>
+      <label for="job">Isi lowongan</label>
+      <textarea id="job" rows="9" placeholder="Tempel deskripsi dan persyaratan lowongan"></textarea>
+      <button class="go" id="runmatch">Bandingkan</button>
+    </section>
+
+    <div id="status" role="status" aria-live="polite"></div>
+  </div>
+
+  <div id="desk">
+    <div id="sheetwrap">
+      <div id="bar">
+        <span id="tag"></span>
+        <button id="undo" hidden>Urungkan</button>
+        <button id="copy">Salin teks</button>
+        <button id="docx">Unduh Word</button>
+        <button id="pdf" class="dark">Unduh PDF</button>
+      </div>
+      <article id="sheet" aria-label="Resume"></article>
+      <div id="opts">
+        <fieldset class="seg"><legend>Ukuran kertas</legend>
+          <label><input type="radio" name="paper" id="paper-a4" value="a4"><span>A4</span></label>
+          <label><input type="radio" name="paper" id="paper-letter" value="letter"><span>Letter (AS)</span></label>
+        </fieldset>
+        <div><span class="lab">Foto</span>
+          <div class="row"><label class="btn"><input type="file" id="photo" accept="image/jpeg,image/png"><span id="phototext">Tambah pasfoto</span></label><button id="nophoto" hidden>Hapus foto</button></div>
+          <p class="hint">Tanpa foto adalah pilihan aman untuk lamaran internasional. Sebagian perusahaan lokal memintanya.</p></div>
+      </div>
+    </div>
+    <div id="result" hidden></div>
+  </div>
+</main>
+
+<footer>
+  <p><b>Data Anda.</b> Isian tersimpan di browser ini saja. Saat Anda memakai penyusun AI, teksnya dikirim ke Claude untuk diproses. <a href="privasi.html" id="privacy" hidden>Kebijakan privasi</a></p>
+  <button id="wipe">Hapus semua data</button>
+</footer>
+<dialog id="acc" aria-labelledby="acc-title"></dialog>
+<script src="js/core.js"></script>
+<script src="js/ai.js"></script>
+<script src="js/files.js"></script>
+<script src="js/account.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
