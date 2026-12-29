@@ -66,9 +66,32 @@ Bahasa
   const explain = e => ({
     unavailable: 'Penyusun AI tidak tersedia di tampilan ini.', not_granted: 'Izin memakai Claude belum diberikan.',
     rate_limited: 'Batas pemakaian Claude Anda sedang tercapai. Coba lagi nanti.', truncated: 'Teksnya terlalu panjang untuk sekali proses. Ringkas dulu, lalu coba lagi.',
+    code_required: 'Masukkan kode akses untuk memakai penyusun AI.', code_wrong: 'Kode akses salah.', too_many: 'Terlalu banyak percobaan. Coba lagi satu jam lagi.',
+    daily_limit: 'Jatah penyusun AI di situs ini sudah habis untuk hari ini. Coba lagi besok.', too_long: 'Teksnya terlalu panjang. Ringkas dulu, lalu coba lagi.',
+    refused: 'Claude menolak memproses teks ini. Periksa isinya, lalu coba lagi.', setup: 'Penyusun AI di situs ini belum siap. Hubungi pengelola situs.',
     bad_json: 'Jawaban AI tidak lengkap. Coba sekali lagi.',
   }[e?.code] || 'Permintaan ke Claude gagal. Coba lagi sebentar lagi.');
+  // Situs dengan server sendiri bisa meminta kode akses; setelah kode diisi, permintaan yang sama diulang.
+  const askCode = wrong => new Promise(ok => {
+    const inp = h('input', { id: 'code', type: 'password', autocomplete: 'off' });
+    const send = v => { say(''); ok(v); };
+    $('status').className = wrong ? 'err' : '';
+    $('status').replaceChildren(h('label', { for: 'code' }, wrong ? 'Kode akses salah. Coba lagi.' : 'Kode akses penyusun AI'), inp,
+      h('div', { class: 'row' }, h('button', { onclick: () => send(inp.value.trim()) }, 'Lanjutkan'), h('button', { class: 'link', onclick: () => send('') }, 'Batal')));
+    inp.addEventListener('keydown', e => { if (e.key === 'Enter') send(inp.value.trim()); });
+    inp.focus();
+  });
   async function run(label, fn) {
+    for (;;) {
+      try { return await attempt(label, fn); } catch (e) {
+        if (e.code !== 'code_required' && e.code !== 'code_wrong') throw e;
+        const c = await askCode(e.code === 'code_wrong');
+        if (!c) throw Object.assign(new Error('x'), { code: 'cancel' });
+        AI.setCode(c);
+      }
+    }
+  }
+  async function attempt(label, fn) {
     if (busy) return null;
     const ac = new AbortController(); busy = ac; lock();
     const span = h('span', {}, label);

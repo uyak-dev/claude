@@ -1,0 +1,41 @@
+# Dipasang lewat hPanel > VPS > Docker Manager, atau API Hostinger. Traefik di server yang sama mengurus HTTPS.
+# Isi nilai rahasia di kolom environment proyek, jangan di berkas ini. Lihat README.
+services:
+  web:
+    image: node:22-alpine
+    restart: unless-stopped
+    user: node
+    init: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 384m
+    environment:
+      - REV=${REV}
+      - ANTHROPIC_API_KEY=${ANTHROPIC_API_KEY:-}
+      - ACCESS_CODE=${ACCESS_CODE:-}
+      - OPEN_ACCESS=${OPEN_ACCESS:-false}
+      - DAILY_LIMIT=${DAILY_LIMIT:-100}
+    volumes:
+      - home:/home/node
+    command:
+      - sh
+      - -ec
+      - |
+        cd /home/node
+        if [ ! -f "$$REV/ok" ]; then
+          rm -rf "$$REV"; mkdir "$$REV"
+          wget -qO src.tgz "https://codeload.github.com/uyak-dev/claude/tar.gz/$$REV"
+          tar xzf src.tgz -C "$$REV" --strip-components=1; rm src.tgz
+          (cd "$$REV/resume-ats/server" && npm ci --omit=dev --ignore-scripts --no-audit --no-fund)
+          touch "$$REV/ok"
+        fi
+        exec node "$$REV/resume-ats/server/server.js"
+    labels:
+      - traefik.enable=true
+      - traefik.http.routers.lamar.rule=Host(`${APP_HOST}`)
+      - traefik.http.routers.lamar.entrypoints=websecure
+      - traefik.http.routers.lamar.tls.certresolver=letsencrypt
+      - traefik.http.services.lamar.loadbalancer.server.port=8080
+
+volumes:
+  home:
